@@ -1,6 +1,6 @@
 /* ===== 학생 화면 ===== */
 const SOLO=TRIAL||Q.has('teacher'),MEK='me-'+ROOM+(DEMO?'-demo'+(Q.get('s')||''):'')+(SOLO?'-solo':'');
-let S=Object.assign({},STATE0),CFG=Object.assign({},CFG0),me=null,online=SOLO,ready=false,FN=null,G=null,scr='',W=1280,H=720,FY=64,DPR=1,armed=null,drag=null,sel=null,paused=false,guide=0,warned=0,IM=[],CP=[],stopT=0,stopC=0;const SPD=1.35; // 빠르기는 늘 같아요
+let S=Object.assign({},STATE0),CFG=Object.assign({},CFG0),me=null,online=SOLO,ready=false,FN=null,G=null,scr='',W=1280,H=720,FY=64,DPR=1,armed=null,drag=null,sel=null,paused=false,guide=0,IM=[],CP=[],stopT=0,stopC=0;const SPD=1.35; // 빠르기는 늘 같아요
 
 const DEV=(()=>{let d=store.get('dev');if(!d){d=Math.random().toString(36).slice(2,12);store.set('dev',d)}return d+(Q.get('s')||'')})();
 const clock=()=>S.paused||NET.now(),expired=()=>S.open&&S.openAt&&NET.now()-S.openAt>HOURS12;
@@ -21,7 +21,7 @@ function save(now){if(!me)return;me.score=scoreOf(me);store.set(MEK,me);if(SOLO|
 /* ---- 스테이지 지도 ---- */
 const thumb={};function mapImg(i){if(!thumb[i]){const c=document.createElement('canvas');c.width=640;c.height=360;const x=c.getContext('2d');x.scale(.5,.5);const m=MAPS[i];drawMap(x,m,1280,720,80);x.save();x.translate(0,80);m.homes.forEach(h=>drawHome(x,h[0],h[1],1,0,0,m.lane?.72:1));x.restore();thumb[i]=c.toDataURL('image/jpeg',.8)}return thumb[i]}
 function openMap(){G=null;show('map');const t=topOf(me),n=t+1;
-  $('#mTop').innerHTML=`<span id="mT"></span><span>점수 ${me.score||0}</span><span><i class="ic">${SEED}</i>${me.sd}</span><button class="btn g" id="gL">씨앗 연구소${canLab()?' !':''}</button><button class="btn w" id="gD">도감</button>${SOLO&&!TRIAL?'':''}`;
+  $('#mTop').innerHTML=`<span>점수 ${me.score||0}</span><span><i class="ic">${SEED}</i>${me.sd}</span><button class="btn g" id="gL">씨앗 연구소${canLab()?' !':''}</button><button class="btn w" id="gD">도감</button>${SOLO&&!TRIAL?'':''}`;
   $('#gL').onclick=()=>{sfx.tap();openLab()};$('#gD').onclick=()=>{sfx.tap();openDex()};
   $('#map h1').textContent=n>LAST?'끝없는 밤에 도전!':'어디를 지킬까요?';
   $('#wl').innerHTML=MAPS.map((m,i)=>{const a=i*3+1,lk=n<a;return`<div class="wd ${lk?'lk':''}" style="background-image:url(${mapImg(i)})"><h2>${m.n}${lk?' (잠김)':''}</h2><div class="st">${[0,1,2].map(j=>{const s=a+j,z=me.stars['s'+s]||0,nw=s===n;return`<button class="nd ${nw?'now':''}" data-s="${s}" ${s>n?'disabled':''}>${isBoss(s)?'대장전':s}<small>${s<=t?[1,2,3].map(q=>`<i class="${q<=z?'':'n'}">${SEED}</i>`).join(''):nw?'도전!':''}</small>${isBoss(s)?`<em style="background-image:url(${imgOf('e',BK[i],Math.min(4,i+1))})"></em>`:''}</button>`}).join('')}</div></div>`}).join('')
@@ -40,7 +40,7 @@ function openDex(){show('dex');const n=topOf(me)+1;$('#dex').innerHTML=`<div cla
 /* ---- 전투 시작 ---- */
 let FXs=[],TX=[],RG=[],hurt=0,shake=0,acc=0,trK='',saveT=0;
 function start(s,fin){
-  G=new Game({stage:s,lab:me.lab,cards:me.cards,res:!fin&&s===topOf(me)+1?me.res:null,final:fin,len:CFG.finalLen*SPD});G.seq=S.seq;FXs=[];TX=[];RG=[];armed=drag=sel=null;hurt=shake=acc=0;paused=false;$('#sel').hidden=true;$('#pop').hidden=true;$('#tip').classList.add('off');bgM=null;drawBg();show('bat');trK='';tray();
+  G=new Game({stage:s,lab:me.lab,cards:me.cards,res:!fin&&s===topOf(me)+1?me.res:null,final:fin,len:FINT*SPD});G.seq=S.seq;FXs=[];TX=[];RG=[];armed=drag=sel=null;hurt=shake=acc=0;paused=false;$('#sel').hidden=true;$('#pop').hidden=true;$('#tip').classList.add('off');bgM=null;drawBg();show('bat');trK='';tray();
   $('#fb').hidden=!fin;$('#wv').style.visibility=fin?'hidden':'';$('#bM').hidden=!!fin;$('#hS').textContent=fin?'모두의 결승':stageName(s);
   $$('#wv s').forEach(e=>e.remove());if(!fin){for(let i=1;i<G.nw;i++){const e=document.createElement('s');e.style.left=i/G.nw*100+'%';$('#wv').appendChild(e)}$('#wv em').style.backgroundImage=isBoss(s)?`url(${imgOf('e',bossOf(s),tierOf(s))})`:''}
   IM=[];CP=[];stopT=0;guide=s===1&&!fin&&!me.best.s1?1:0;if(guide)tip('봉숭아를 끌어다 길 옆 흙에 심어요',0);banner(fin?'시들 대왕이 왔어요!':stageName(s),fin?'우리 반이 함께 물리쳐요':`물결 ${G.nw}번을 막아요`);if(fin)sfx.boss();else sfx.go();save()}
@@ -150,15 +150,15 @@ function tick(){
   if(S.paused)return lockSet('잠깐 멈춤','선생님을 봐 주세요',slp);
   if(S.phase==='lobby')return lockSet(`${me.name}${jo(me.name,'아','야')}, 준비됐나요?`,'선생님이 시작하면 함께 출발해요',imgOf('p','bong',3,2));
   if(S.phase==='end')return lockSet('모두 정말 잘했어요!',`내 점수 ${me.score||0}점 · ${topOf(me)}번째 스테이지까지 지켰어요<br>TV를 봐 주세요`,imgOf('p','dan',5,2));
-  if(S.phase==='play'){const l=(S.endAt-c)/1000;if(l<=0)return lockSet('시간이 다 됐어요!','곧 모두의 결승이 시작돼요',imgOf('p','bam',3,2));lockSet('');if(!scr||(G&&G.fin))openMap();const t=mmss(l);if(scr==='bat')setT('#hT',t);else if($('#mT'))$('#mT').textContent='남은 시간 '+t;if(l<60&&warned!==S.seq){warned=S.seq;tip('1분 남았어요!',2500)}return}
-  if(S.phase==='final'){if(c<S.startAt)return lockSet(Math.ceil((S.startAt-c)/1000)+'','모두의 결승! 시들 대왕을 함께 물리쳐요',imgOf('e','b4',4));if(c>S.endAt){if(G&&G.fin&&!G.sent){G.sent=1;me.fin={seq:G.seq,n:Math.round(G.score*10)/10};save()}return lockSet('결승 끝!','TV에서 결과를 확인해요',imgOf('p','yeon',5,2))}
-    lockSet('');if(!G||!G.fin||G.seq!==S.seq)start(Math.max(1,Math.min(LAST,topOf(me)+1)),true);setT('#hT',mmss((S.endAt-c)/1000));const f=FN&&FN.seq===S.seq?FN:null,p=f?Math.min(1,f.n/f.need):0;$('#fb u').style.width=(1-p)*100+'%';$('#fb span').textContent=p>=1?'시들 대왕을 물리쳤어요! 끝까지 신나게!':`시들 대왕의 힘 ${Math.max(1,Math.round((1-p)*100))}%`}}
+  if(S.phase==='play'){lockSet('');if(!scr||(G&&G.fin))openMap();return}
+  if(S.phase==='final'){if(c<S.startAt)return lockSet(Math.ceil((S.startAt-c)/1000)+'','모두의 결승! 시들 대왕을 함께 물리쳐요',imgOf('e','b4',4));
+    lockSet('');if(!G||!G.fin||G.seq!==S.seq)start(Math.max(1,Math.min(LAST,topOf(me)+1)),true);const f=FN&&FN.seq===S.seq?FN:null,p=f?Math.min(1,f.n/f.need):0;$('#fb u').style.width=(1-p)*100+'%';$('#fb span').textContent=p>=1?'시들 대왕을 물리쳤어요! 끝까지 신나게!':`시들 대왕의 힘 ${Math.max(1,Math.round((1-p)*100))}%`}}
 /* ---- 들어오기 ---- */
 function joinRoom(err=''){show('join');const J=$('#join');J.style.backgroundImage=`linear-gradient(rgba(20,30,40,.35),rgba(20,30,40,.55)),url(${mapImg(0)})`;
   J.innerHTML=`<div class="card"><div style="display:flex;justify-content:center;gap:2px;margin:-6px 0 2px">${['bong','min','dan','yeon'].map(k=>`<div style="width:96px;height:92px;background:url(${imgOf('p',k,3,2)}) center/contain no-repeat"></div>`).join('')}</div><h1>씨앗 수비대</h1><p style="font-size:22px;margin:4px 0 16px">TV에 나온 방 번호 4자리를 넣어요</p><input class="inp" id="rc" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="방 번호"><div id="err">${err}</div><button class="btn" id="rg" style="width:100%;font-size:32px">들어가기</button><button id="rt" style="margin-top:18px;font-size:19px;color:#6b5960;text-decoration:underline;min-height:44px">선생님: 방 만들기</button></div>`;
   const go=()=>{const v=$('#rc').value.trim();if(!/^\d{4}$/.test(v)){$('#err').textContent='숫자 4개를 넣어요';return}Q.set('c',v);location.search=Q.toString()};$('#rg').onclick=go;$('#rc').addEventListener('keydown',e=>{if(e.key==='Enter')go()});$('#rt').onclick=()=>location.href='teacher.html'+(DEMO?'?demo':'')}
 function joinMe(P){show('join');const J=$('#join');J.style.backgroundImage=`linear-gradient(rgba(20,30,40,.35),rgba(20,30,40,.55)),url(${mapImg(0)})`;let n=0;
-  J.innerHTML=`<div class="card" style="width:680px"><h2 style="font-size:34px">내 번호와 이름을 알려 주세요</h2><div class="nums">${Array.from({length:30},(_,i)=>`<button data-n="${i+1}" class="${P['p'+(i+1)]?'us':''}">${i+1}</button>`).join('')}</div><input class="inp" id="nm" maxlength="6" placeholder="이름" autocomplete="off" style="font-size:34px"><div id="err"></div><button class="btn" id="jg" style="width:100%;font-size:30px">시작하기</button></div>`;
+  J.innerHTML=`<div class="card" style="width:680px"><h2 style="font-size:34px">내 번호와 이름을 알려 주세요</h2><div class="nums">${Array.from({length:KIDS},(_,i)=>`<button data-n="${i+1}" class="${P['p'+(i+1)]?'us':''}">${i+1}</button>`).join('')}</div><input class="inp" id="nm" maxlength="6" placeholder="이름" autocomplete="off" style="font-size:34px"><div id="err"></div><button class="btn" id="jg" style="width:100%;font-size:30px">시작하기</button></div>`;
   $$('.nums button').forEach(b=>b.onclick=()=>{n=+b.dataset.n;$$('.nums button').forEach(x=>x.classList.toggle('on',x===b));const p=P['p'+n];if(p)$('#nm').value=p.name;sfx.tap()});
   $('#nm').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)$('#jg').click()});$('#jg').onclick=async()=>{const nm=$('#nm').value.trim();if(!n||!nm){$('#err').textContent='번호를 고르고 이름을 써요';return}const old=await NET.db.get('players/p'+n).catch(()=>null);if(old&&old.dev!==DEV&&old.on&&NET.now()-old.at<15000){$('#err').textContent=`${n}번은 다른 태블릿에서 하고 있어요`;return}
     me=newMe(old&&old.gid===S.gid?{v:old.v,best:old.best||{},stars:old.stars||{},lab:old.lab||{},cards:old.cards||{},seen:old.seen||{},sd:old.sd||0,res:old.res||null}:{});Object.assign(me,{num:n,name:nm,color:COLORS[(n-1)%10],gid:S.gid});scr='';show('');save();listen()}}
@@ -172,7 +172,7 @@ async function boot(){
   const st=await NET.db.get('state').catch(()=>null);if(!st)return joinRoom(`${ROOM}번 방이 없어요. 번호를 확인해요`);S=Object.assign({},STATE0,st);
   NET.db.conn(v=>{online=v;if(v&&me)save()});NET.db.on('cfg',v=>{CFG=Object.assign({},CFG0,v||{});SND.on=CFG.sound!==false});NET.db.on('fin',v=>FN=v);
   NET.db.on('state',v=>{if(!v){me=null;store.set(MEK,null);G=null;lockSet('');$('#pop').hidden=true;return joinRoom('방이 닫혔어요')}const o=S;S=Object.assign({},STATE0,v);ready=true;
-    if(me&&me.gid!==S.gid){me=Object.assign(newMe({}),{num:me.num,name:me.name,color:me.color,gid:S.gid});G=null;scr='';show('');$('#pop').hidden=true;save()}if(o.phase!==S.phase){$('#pop').hidden=true;if(S.phase!=='play'&&S.phase!=='final')G=null;if(S.phase==='final')G=null;scr='';show('')}});
+    if(me&&me.gid!==S.gid){me=Object.assign(newMe({}),{num:me.num,name:me.name,color:me.color,gid:S.gid});G=null;scr='';show('');$('#pop').hidden=true;save()}if(o.phase!==S.phase){if(S.phase==='end'&&G&&G.fin&&me){me.fin={seq:G.seq,n:Math.round(G.score*10)/10};G.over=G.over||3;save()}$('#pop').hidden=true;if(S.phase!=='play'&&S.phase!=='final')G=null;if(S.phase==='final')G=null;scr='';show('')}});
   const m=store.get(MEK),P=await NET.db.get('players').catch(()=>null)||{};if(m&&m.num&&m.gid===S.gid&&P['p'+m.num]&&P['p'+m.num].dev===DEV){me=newMe(m);show('');scr='';save();listen()}else joinMe(P)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.fin&&live()&&SOLO)$('#bM').onclick()});
 boot();

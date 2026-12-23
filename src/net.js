@@ -4,7 +4,7 @@ const ROOT='santa/d'; // 산타 간식 포차 칸을 함께 써서 Firebase 규�
 const Q=new URLSearchParams(location.search),DEMO=Q.has('demo'),TRIAL=!!window.SEED_TRIAL;
 let ROOM=/^\d{4}$/.test(Q.get('c')||'')?Q.get('c'):'';
 const PW='1234',HOURS12=12*3600e3;
-const CFG0={playLen:1500,finalLen:150,auto:true,sound:true};
+const CFG0={auto:true,sound:true},FINT=150,KIDS=25; // FINT: 결승이 이쯤에 끝나도록 대왕의 힘을 맞추는 기준(초), 화면에는 안 보여요
 const STATE0={open:false,openAt:0,paused:0,phase:'lobby',startAt:0,endAt:0,gid:1,seq:1};
 const loadJS=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>j(new Error('load'));document.head.appendChild(s)});
 const NET={off:0,now:()=>Date.now()+NET.off,db:null};

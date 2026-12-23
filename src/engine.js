@@ -129,7 +129,7 @@ class Game{
     else if(p.k==='bam'){const[x,y]=posAt(this.m.P[e.p],e.d+(e.sl>0?.55:1)*e.v*.62);this.B.push({k:'bam',x:p.x,y:p.y-26,sx:p.x,sy:p.y-26,tx:x,ty:y,v,l:p.l,t:0,T:.62,sp:D.sp*(1+.07*(p.l-1))*(1+.25*(this.c.bam||0))})}
     this.ev.push(['shot',p]);return true}
   finSpawn(dt){ // 결승: 끝없이 몰려와요
-    this.wt-=dt;if(this.wt<=0){const u=this.t/(this.o.len||150),P=Object.keys(EN).filter(k=>EN[k].s<=Math.max(3,this.s));this.hpk=(1.1+(hpOf(this.s)-1)*.115)*(.6+u*1.7);const k=this.R()<.45?'sid':P[Math.floor(this.R()*P.length)];this.spawn(k,0,0,this.R()<.06);this.wt=.95-.45*u;this.fc=(this.fc||0)+1;if(this.fc%45===0)this.spawn('b'+(1+(this.fc/45|0)%4),0,0,false,.45)}}
+    this.wt-=dt;if(this.wt<=0){const u=Math.min(1.35,this.t/(this.o.len||150)),P=Object.keys(EN).filter(k=>EN[k].s<=Math.max(3,this.s));this.hpk=(1.1+(hpOf(this.s)-1)*.115)*(.6+u*1.7);const k=this.R()<.45?'sid':P[Math.floor(this.R()*P.length)];this.spawn(k,0,0,this.R()<.06);this.wt=.95-.45*u;this.fc=(this.fc||0)+1;if(this.fc%45===0)this.spawn('b'+(1+(this.fc/45|0)%4),0,0,false,.45)}}
   step(dt){
     if(this.over)return;this.t+=dt;if(this.rain>0)this.rain-=dt;if(this.ct>0){this.ct-=dt;if(this.ct<=0)this.combo=0}
     // 물결
